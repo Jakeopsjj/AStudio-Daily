@@ -231,6 +231,25 @@ def activity_enabled(value: Any) -> bool:
     return value is not False
 
 
+def is_claimable_popup(item: Dict[str, Any]) -> bool:
+    """判断弹窗是否为可领取的奖励/福利任务。
+
+    除了每日登录奖励（DAILY_REWARD_DIALOG）外，AStudio 还会下发新人礼包
+    （NEW_USER_DIALOG）以及带 REWARD/BENEFIT/BONUS/GIFT 字样的活动奖励弹窗。
+    这里统一识别，避免漏掉任务中心/福利中心的可领取项。
+    """
+    component = str(item.get("componentType") or item.get("type") or "").strip().upper()
+    popup_code = str(item.get("popupCode") or "").strip().upper()
+    if component in ("DAILY_REWARD_DIALOG", "NEW_USER_DIALOG"):
+        return True
+    if component.startswith("NEW_USER_DIALOG"):
+        return True
+    for keyword in ("REWARD", "BENEFIT", "BONUS", "GIFT"):
+        if keyword in component or keyword in popup_code:
+            return True
+    return False
+
+
 def format_decimal(value: Optional[Decimal]) -> str:
     if value is None:
         return "-"
@@ -629,9 +648,7 @@ class AStudioClient:
         for item in items:
             if not isinstance(item, dict):
                 continue
-            component = str(item.get("componentType") or "").strip()
-            popup_code = str(item.get("popupCode") or "").strip().upper()
-            if component == "DAILY_REWARD_DIALOG" or "REWARD" in popup_code:
+            if is_claimable_popup(item):
                 rewards.append(item)
         return rewards
 

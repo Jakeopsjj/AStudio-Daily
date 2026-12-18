@@ -457,13 +457,20 @@ class ClientContractTests(unittest.TestCase):
                             "componentType": "NEW_USER_DIALOG_V2",
                             "instanceKey": "keep",
                         },
+                        {
+                            "popupId": 8,
+                            "componentType": "BANNER",
+                            "popupCode": "NEWS",
+                            "instanceKey": "skip",
+                        },
                     ],
                 }
             ),
             FakeResponse({"flag": True, "code": 0, "data": None}),
+            FakeResponse({"flag": True, "code": 0, "data": None}),
         )
-        self.assertEqual(client.claim_daily_rewards(self.account()), 1)
-        self.assertEqual(len(transport.sessions), 2)
+        self.assertEqual(client.claim_daily_rewards(self.account()), 2)
+        self.assertEqual(len(transport.sessions), 3)
         pending = transport.sessions[0].calls[0][2]
         self.assertEqual(pending["headers"]["clientType"], "21")
         self.assertEqual(pending["headers"]["studioVersion"], "3.6.0")
@@ -473,6 +480,11 @@ class ClientContractTests(unittest.TestCase):
             {"popupId": 2, "instanceKey": "20261121", "completed": True},
         )
         self.assertEqual(complete["headers"]["Content-Type"], "application/json")
+        complete_new = transport.sessions[2].calls[0][2]
+        self.assertEqual(
+            complete_new["json"],
+            {"popupId": 7, "instanceKey": "keep", "completed": True},
+        )
 
     def test_each_request_uses_fresh_session_for_account_isolation(self):
         first = MODULE.Account("一", "tok-1", "acct-1", "sso-1")
