@@ -78,7 +78,7 @@ python astudio_daily.py --no-notify
 - 활성화: 쿠키를 사용하는 body 없는 `POST tenant-app/v2/init-app`
 - 대기 중 보상: `GET client-popups/pending`
 - 보상 수령: `POST client-popups/complete`, JSON `{popupId, instanceKey, completed:true}`
-- 모든 계정 요청은 `studioVersion: 3.6.0`, `User-Agent: AStudio/3.6.0` 전송
+- 모든 계정 요청은 `studioVersion: 3.7.3`, `User-Agent: AStudio/3.7.3` 전송
 - Windows/Linux는 `clientType=21`, macOS는 `22`
 - 성공 응답은 `flag=true`, `code=0`, 완전한 `data`가 필요하며 `init-app`은 `banned=false`도 필요
 - `client-popups/complete` 성공 시 `data:null` 허용
@@ -89,8 +89,8 @@ python astudio_daily.py --no-notify
 
 ## 버전
 
-- 스크립트: `v1.2.0`
-- 프로토콜: AStudio 데스크톱 `3.6.0`
+- 스크립트: `v1.3.0`
+- 프로토콜: AStudio 데스크톱 `3.7.3`
 - 오프라인 회귀: unittest 52개
 
 ## 보안

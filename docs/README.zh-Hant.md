@@ -80,7 +80,7 @@ python astudio_daily.py --no-notify
 - 活躍觸發：帶 Cookie 的無 body `POST tenant-app/v2/init-app`
 - 待領取獎勵：`GET client-popups/pending`
 - 領取獎勵：`POST client-popups/complete`，JSON `{popupId, instanceKey, completed:true}`
-- 所有帳號面請求帶 `studioVersion: 3.6.0`、`User-Agent: AStudio/3.6.0`
+- 所有帳號面請求帶 `studioVersion: 3.7.3`、`User-Agent: AStudio/3.7.3`
 - Windows/Linux `clientType=21`、macOS `22`
 - 成功信封必須同時滿足 `flag=true`、`code=0`、`data` 完整；`init-app` 另要求 `banned=false`
 - `client-popups/complete` 成功時允許 `data:null`
@@ -90,8 +90,8 @@ python astudio_daily.py --no-notify
 
 ## 版本
 
-- 腳本：`v1.2.0`
-- 協議版本：AStudio 桌面端 `3.6.0`
+- 腳本：`v1.3.0`
+- 協議版本：AStudio 桌面端 `3.7.3`
 - 離線回歸：52 項 unittest
 
 ## 安全

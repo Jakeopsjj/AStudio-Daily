@@ -78,7 +78,7 @@ python astudio_daily.py --no-notify
 - 活性化：Cookie 付きの body なし `POST tenant-app/v2/init-app`
 - 受け取り待ち報酬：`GET client-popups/pending`
 - 報酬受け取り：`POST client-popups/complete`、JSON `{popupId, instanceKey, completed:true}`
-- すべてのアカウント面リクエストに `studioVersion: 3.6.0`、`User-Agent: AStudio/3.6.0`
+- すべてのアカウント面リクエストに `studioVersion: 3.7.3`、`User-Agent: AStudio/3.7.3`
 - Windows/Linux は `clientType=21`、macOS は `22`
 - 成功封筒は `flag=true`、`code=0`、完全な `data` が必要。`init-app` は `banned=false` も必要
 - `client-popups/complete` の成功時は `data:null` を許容
@@ -89,8 +89,8 @@ python astudio_daily.py --no-notify
 
 ## バージョン
 
-- スクリプト：`v1.2.0`
-- プロトコル：AStudio デスクトップ `3.6.0`
+- スクリプト：`v1.3.0`
+- プロトコル：AStudio デスクトップ `3.7.3`
 - オフライン回帰：52 件の unittest
 
 ## セキュリティ

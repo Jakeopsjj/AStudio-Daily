@@ -2,6 +2,23 @@
 
 所有重要变更记录在这里。版本号遵循语义化版本。
 
+## [1.3.0] - 2026-12-29
+
+### Added
+
+- 任务中心补全：`client-popups/pending` 除 `DAILY_REWARD_DIALOG` 外，也识别 `NEW_USER_DIALOG` 与 `REWARD/BENEFIT/BONUS/GIFT` 奖励弹窗。
+- 每日登录奖励优先领取；其他弹窗逐项容错，单个弹窗失败不阻塞每日奖励；全部失败才报错。
+
+### Changed
+
+- 桌面身份对齐 AStudio `3.7.3`：`studioVersion=3.7.3`、`clientVersion=3.7.3`、`X-Client-Type: 8`、`X-Requested-With: XMLHttpRequest`、`lang-code: zh`，User-Agent 使用官方 `AStudio/3.7.3` 形态。
+- 文档与协议说明同步到 `3.7.3`。
+
+### Tests
+
+- 离线回归 54 项 unittest 通过。
+- 新增每日奖励优先、单弹窗失败隔离、身份头字段回归测试。
+
 ## [1.2.0] - 2026-11-24
 
 ### Fixed

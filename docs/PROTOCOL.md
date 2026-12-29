@@ -2,8 +2,8 @@
 
 ## 协议版本
 
-- AStudio 桌面端：`3.6.0`
-- 身份头：`studioVersion: 3.6.0`、`User-Agent: AStudio/3.6.0`
+- AStudio 桌面端：`3.7.3`
+- 身份头：`studioVersion: 3.7.3`、`User-Agent: AStudio/3.7.3`
 - 平台身份：Windows/Linux `clientType: 21`，macOS `clientType: 22`
 - 协议目标：使用账号 Cookie 完成当天登录、领取奖励弹窗并回读两个积分池
 
@@ -42,8 +42,8 @@
 ```http
 Accept: application/json
 Cookie: ssoSessionId=...; sso_sessionid=...; account_id=...; token=...
-User-Agent: AStudio/3.6.0
-studioVersion: 3.6.0
+User-Agent: AStudio/3.7.3
+studioVersion: 3.7.3
 clientType: 21
 ```
 
@@ -60,8 +60,8 @@ clientType: 21
 POST /xingchen-studio/tenant-app/v2/init-app HTTP/1.1
 Accept: application/json
 Cookie: ssoSessionId=...; sso_sessionid=...; account_id=...; token=...
-User-Agent: AStudio/3.6.0
-studioVersion: 3.6.0
+User-Agent: AStudio/3.7.3
+studioVersion: 3.7.3
 clientType: 21
 ```
 

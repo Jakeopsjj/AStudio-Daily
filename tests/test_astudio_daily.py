@@ -243,7 +243,12 @@ class ClientContractTests(unittest.TestCase):
         session = transport.sessions[0]
         self.assertEqual(session.headers["Accept"], "application/json")
         self.assertEqual(session.headers["clientType"], "21")
-        self.assertEqual(session.headers["studioVersion"], "3.6.0")
+        self.assertEqual(session.headers["studioVersion"], "3.7.3")
+        self.assertEqual(session.headers["clientVersion"], "3.7.3")
+        self.assertEqual(session.headers["X-Client-Type"], "8")
+        self.assertEqual(session.headers["X-Requested-With"], "XMLHttpRequest")
+        self.assertEqual(session.headers["lang-code"], "zh")
+        self.assertIn("AStudio/3.7.3", session.headers["User-Agent"])
         method, url, kwargs = session.calls[0]
         self.assertEqual(method, "GET")
         self.assertEqual(
@@ -252,7 +257,7 @@ class ClientContractTests(unittest.TestCase):
         )
         self.assertEqual(kwargs["headers"]["Cookie"], self.account().cookie_header)
         self.assertEqual(kwargs["headers"]["clientType"], "21")
-        self.assertEqual(kwargs["headers"]["studioVersion"], "3.6.0")
+        self.assertEqual(kwargs["headers"]["studioVersion"], "3.7.3")
         self.assertFalse(kwargs["allow_redirects"])
         self.assertTrue(session.closed)
 
@@ -428,7 +433,7 @@ class ClientContractTests(unittest.TestCase):
         self.assertNotIn("data", kwargs)
         self.assertNotIn("files", kwargs)
         self.assertFalse(kwargs["allow_redirects"])
-        self.assertEqual(session.headers["studioVersion"], "3.6.0")
+        self.assertEqual(session.headers["studioVersion"], "3.7.3")
 
     def test_init_app_rejects_banned_and_incomplete_data(self):
         for data in ({"banned": True}, {}, {"banned": "false"}, []):
@@ -473,7 +478,7 @@ class ClientContractTests(unittest.TestCase):
         self.assertEqual(len(transport.sessions), 3)
         pending = transport.sessions[0].calls[0][2]
         self.assertEqual(pending["headers"]["clientType"], "21")
-        self.assertEqual(pending["headers"]["studioVersion"], "3.6.0")
+        self.assertEqual(pending["headers"]["studioVersion"], "3.7.3")
         complete = transport.sessions[1].calls[0][2]
         self.assertEqual(
             complete["json"],
@@ -485,6 +490,59 @@ class ClientContractTests(unittest.TestCase):
             complete_new["json"],
             {"popupId": 7, "instanceKey": "keep", "completed": True},
         )
+
+    def test_claim_daily_rewards_prioritizes_daily_and_isolates_failures(self):
+        client, transport = self.make_client(
+            FakeResponse(
+                {
+                    "flag": True,
+                    "code": 0,
+                    "data": [
+                        {
+                            "popupId": 7,
+                            "componentType": "NEW_USER_DIALOG_V2",
+                            "instanceKey": "new",
+                        },
+                        {
+                            "popupId": 2,
+                            "componentType": "DAILY_REWARD_DIALOG",
+                            "instanceKey": "daily",
+                        },
+                    ],
+                }
+            ),
+            FakeResponse({"flag": False, "code": 11000001, "message": "not eligible"}),
+            FakeResponse({"flag": True, "code": 0, "data": None}),
+        )
+        self.assertEqual(client.claim_daily_rewards(self.account()), 1)
+        self.assertEqual(3, len(transport.sessions))
+        # 每日登录奖励先领，其他弹窗失败不影响
+        self.assertEqual(
+            2, transport.sessions[1].calls[0][2]["json"]["popupId"]
+        )
+        self.assertEqual(
+            7, transport.sessions[2].calls[0][2]["json"]["popupId"]
+        )
+
+    def test_claim_daily_rewards_raises_when_all_popups_fail(self):
+        client, _ = self.make_client(
+            FakeResponse(
+                {
+                    "flag": True,
+                    "code": 0,
+                    "data": [
+                        {
+                            "popupId": 2,
+                            "componentType": "DAILY_REWARD_DIALOG",
+                            "instanceKey": "daily",
+                        }
+                    ],
+                }
+            ),
+            FakeResponse({"flag": False, "code": 11000001, "message": "boom"}),
+        )
+        with self.assertRaises(MODULE.APIError):
+            client.claim_daily_rewards(self.account())
 
     def test_each_request_uses_fresh_session_for_account_isolation(self):
         first = MODULE.Account("一", "tok-1", "acct-1", "sso-1")
@@ -547,7 +605,7 @@ class ClientContractTests(unittest.TestCase):
                         )
                         client.balance(self.account())
                 session = transport.sessions[0]
-                self.assertEqual(session.headers["studioVersion"], "3.6.0")
+                self.assertEqual(session.headers["studioVersion"], "3.7.3")
                 if expected is None:
                     self.assertNotIn("clientType", session.headers)
                     self.assertNotIn("clientType", session.calls[0][2]["headers"])
@@ -816,7 +874,7 @@ class FlowTests(unittest.TestCase):
         )
         for session in transport.sessions:
             self.assertEqual(session.headers["clientType"], "22")
-            self.assertEqual(session.headers["studioVersion"], "3.6.0")
+            self.assertEqual(session.headers["studioVersion"], "3.7.3")
             _, _, kwargs = session.calls[0]
             self.assertEqual(kwargs["headers"]["Cookie"], self.account().cookie_header)
             self.assertFalse(kwargs["allow_redirects"])
