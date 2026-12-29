@@ -94,7 +94,7 @@ python astudio_daily.py --no-notify
 - Activation: bodyless `POST tenant-app/v2/init-app` with the account cookie
 - Pending rewards: `GET client-popups/pending`
 - Reward completion: `POST client-popups/complete` with `{popupId, instanceKey, completed:true}`
-- All account requests send `studioVersion: 3.6.0` and `User-Agent: AStudio/3.6.0`
+- All account requests send `studioVersion: 3.7.3` and `User-Agent: AStudio/3.7.3`
 - `clientType` is `21` on Windows/Linux and `22` on macOS
 - Success requires `flag=true`, `code=0`, and complete `data`; `init-app` also requires `banned=false`
 - `client-popups/complete` may return `data:null` on success
@@ -105,8 +105,8 @@ See [PROTOCOL.md](PROTOCOL.md) for source-level evidence.
 
 ## Version
 
-- Script: `v1.2.0`
-- Protocol: AStudio desktop `3.6.0`
+- Script: `v1.3.0`
+- Protocol: AStudio desktop `3.7.3`
 - Offline regression: 52 unittest cases
 
 ## Security

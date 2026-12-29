@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """AStudio（科大讯飞 Astron Studio）每日登录积分观测工具。
 
-AStudio 3.6.0 协议事实：
+AStudio 3.7.3 协议事实：
   - tenant-app/v2/init-app 只记录当天登录，不直接发放积分。
   - 真正的每日登录积分在 client-popups/pending 的 DAILY_REWARD_DIALOG 项里。
   - 对奖励项 POST client-popups/complete 后，才会到账。
@@ -9,7 +9,8 @@ AStudio 3.6.0 协议事实：
   - 配置：GET membership/plan-config
   - 余额：GET points/balance
   - 活跃触发：POST tenant-app/v2/init-app，带 Cookie，无请求体
-  - 账号面请求统一发送 studioVersion=3.6.0；Windows/Linux 默认 clientType=21、
+  - 账号面请求统一发送 studioVersion=3.7.3、clientVersion=3.7.3 与桌面端身份头
+    （X-Client-Type、X-Requested-With、lang-code）；Windows/Linux 默认 clientType=21、
     macOS 默认 clientType=22。
   - 成功信封必须同时满足 flag=true、code=0、data 非空；init-app 的 data
     还必须包含布尔 banned，且 banned=false。
@@ -51,18 +52,22 @@ from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 import requests
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 ACCOUNT_API_BASE = "https://agent.xfyun.cn/xingchen-studio/"
 PLAN_CONFIG_PATH = "membership/plan-config"
 POINTS_BALANCE_PATH = "points/balance"
 INIT_APP_PATH = "tenant-app/v2/init-app"
 CLIENT_POPUPS_PENDING_PATH = "client-popups/pending"
 CLIENT_POPUPS_COMPLETE_PATH = "client-popups/complete"
-STUDIO_VERSION = "3.6.0"
+STUDIO_VERSION = "3.7.3"
+CLIENT_VERSION = "3.7.3"
 DEFAULT_ACCOUNT_FILE = "astudio_accounts.txt"
 DEFAULT_TIMEOUT = 20
 DEFAULT_WAIT_SECONDS = 2.5
-USER_AGENT = "AStudio/3.6.0"
+USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) AStudio/3.7.3 Chrome/140.0.0.0 Safari/537.36"
+)
 PHONE_PATTERN = re.compile(r"(?<!\d)(?:\+?86[- ]?)?(1[3-9]\d{9})(?!\d)")
 class AStudioError(Exception):
     """AStudio Daily 的受控错误基类。"""
@@ -483,6 +488,10 @@ class AStudioClient:
             "Accept": "application/json",
             "User-Agent": USER_AGENT,
             "studioVersion": STUDIO_VERSION,
+            "clientVersion": CLIENT_VERSION,
+            "X-Client-Type": "8",
+            "X-Requested-With": "XMLHttpRequest",
+            "lang-code": "zh",
         }
         if self.client_type:
             self.headers["clientType"] = self.client_type
@@ -653,8 +662,16 @@ class AStudioClient:
         return rewards
 
     def claim_daily_rewards(self, account: Account) -> int:
+        # 每日登录奖励优先；其他奖励弹窗逐项容错，单个失败不阻塞每日奖励。
+        rewards = sorted(
+            self.pending_rewards(account),
+            key=lambda item: 0
+            if str(item.get("componentType") or "").strip().upper() == "DAILY_REWARD_DIALOG"
+            else 1,
+        )
         claimed = 0
-        for item in self.pending_rewards(account):
+        errors: List[AStudioError] = []
+        for item in rewards:
             try:
                 popup_id = int(str(item.get("popupId") or "").strip())
             except (TypeError, ValueError):
@@ -662,17 +679,25 @@ class AStudioClient:
             instance_key = str(item.get("instanceKey") or "").strip()
             if not instance_key:
                 continue
-            self.post_json(
-                account,
-                CLIENT_POPUPS_COMPLETE_PATH,
-                {
-                    "popupId": popup_id,
-                    "instanceKey": instance_key,
-                    "completed": True,
-                },
-                allow_empty=True,
-            )
+            try:
+                self.post_json(
+                    account,
+                    CLIENT_POPUPS_COMPLETE_PATH,
+                    {
+                        "popupId": popup_id,
+                        "instanceKey": instance_key,
+                        "completed": True,
+                    },
+                    allow_empty=True,
+                )
+            except SessionExpired:
+                raise
+            except AStudioError as error:
+                errors.append(error)
+                continue
             claimed += 1
+        if claimed == 0 and errors:
+            raise errors[0]
         return claimed
 
 

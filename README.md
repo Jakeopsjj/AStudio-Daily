@@ -6,7 +6,7 @@
 
 **AStudio（科大讯飞 Astron Studio）每日登录积分领取工具。多账号 Cookie、登录初始化、奖励弹窗领取与双积分池回读。**
 
-> 当前版本：**v1.2.0**（2026-11-24） · 最新更新：补齐 `client-popups/pending → complete` 真实发奖链路，支持服务端确认领取与余额前后回读
+> 当前版本：**v1.3.0**（2026-12-29） · 最新更新：任务中心弹窗补全（每日奖励优先、单弹窗失败隔离）+ 桌面身份头对齐 AStudio 3.7.3
 
 [简体中文](README.md) · [English](docs/README.en.md) · [繁體中文](docs/README.zh-Hant.md) · [日本語](docs/README.ja.md) · [한국어](docs/README.ko.md) · [Português (BR)](docs/README.pt-BR.md)
 
@@ -53,9 +53,9 @@
 - **活跃开关对齐**：先读取 `membership/plan-config`；只有布尔 `false` 关闭，非布尔值继续探测。
 - **前后余额回读**：签到前后分别读取 `totalBalance` 与 `sparkTotalBalance`，两池独立计算增量。
 - **真实活跃触发**：调用桌面端同款无 body `POST tenant-app/v2/init-app`，不再用只读接口冒充触发。
-- **真实发奖领取**：读取 `client-popups/pending`，只处理 `DAILY_REWARD_DIALOG` 或 `REWARD` 类推广位，再调用 `client-popups/complete`。
+- **真实发奖领取**：读取 `client-popups/pending`，识别 `DAILY_REWARD_DIALOG` / `NEW_USER_DIALOG` 与 `REWARD` 类奖励弹窗；每日奖励优先领取，单个弹窗失败不阻塞其他弹窗，再调用 `client-popups/complete`。
 - **不伪造成功**：`init-app` 成功不再直接算签到；没有待领取项报告 `done`，领取成功但余额未刷新报告 `claimed`。
-- **桌面身份对齐**：账号面统一发送 `studioVersion=3.6.0`；Windows/Linux 默认 `clientType=21`、macOS 默认 `22`。
+- **桌面身份对齐**：账号面统一发送 `studioVersion=3.7.3`、`clientVersion=3.7.3`、`X-Client-Type: 8`、`X-Requested-With: XMLHttpRequest`、`lang-code: zh`；Windows/Linux 默认 `clientType=21`、macOS 默认 `22`。
 - **状态脱敏**：不打印 Cookie、token、完整 account_id、ssoSessionId 或 UID。
 - **重定向隔离**：API 请求不跟随 3xx，避免 Cookie 被带往非目标主机。
 - **多渠道推送**：PushPlus、Bark、企业微信群机器人，配置哪个发哪个。
@@ -245,7 +245,7 @@ schedule:
 - 活跃触发：`POST tenant-app/v2/init-app`，Cookie，无请求体
 - 待领取奖励：`GET client-popups/pending`
 - 领取奖励：`POST client-popups/complete`，JSON `{popupId, instanceKey, completed:true}`
-- 身份头：所有账号面请求带 `studioVersion=3.6.0`；Windows/Linux `clientType=21`、macOS `22`
+- 身份头：所有账号面请求带 `studioVersion=3.7.3`；Windows/Linux `clientType=21`、macOS `22`
 - 响应信封：必须同时满足 `flag=true`、`code=0`、`data` 非空；`init-app` 还要求 `banned=false`
 - 极验：短信发送与账号密码登录需要；手机号验证码登录本身不需要
 - CSRF：现有协议证据中未发现独立 CSRF token/header
@@ -346,9 +346,9 @@ AStudio-Daily/
 
 ## 📦 版本与发布
 
-- 当前脚本版本：`v1.2.0`
-- 协议版本：AStudio 桌面端 `3.6.0`
-- 离线回归：52 项 unittest
+- 当前脚本版本：`v1.3.0`
+- 协议版本：AStudio 桌面端 `3.7.3`
+- 离线回归：54 项 unittest
 - 变更记录：[CHANGELOG.md](CHANGELOG.md)
 
 ## ⚠️ 免责声明
